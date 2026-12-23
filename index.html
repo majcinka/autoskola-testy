@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testy B – pevné varianty</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pokojná skúšobná miestnosť, presná a vecná.
+   IDEA: semafor a modrá informatívna dopravná tabuľa; značky otázok sú tri svetlá semafora.
+   PICTURE: samotný test a mriežka 49 variantov, každý so 40 svetielkami podľa značiek.
+   COLOUR and TYPE: biely podklad, asfaltová lišta s vodorovným značením, modrá tabuľa, zelená/oranžová/červená svetla; Overpass (písmo dopravných tabúľ).
+   LAYOUT: lišta hore, pod ňou jeden pracovný stĺpec do 1100 px; na mobile všetko pod sebou. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#16191d,#eceef0);--mut:light-dark(#5b646e,#9ba4ae);--line:light-dark(#dde1e5,#2b3036);--card:light-dark(#f5f6f8,#1a1e23);--asf:light-dark(#20252b,#0a0c0e);--blue:light-dark(#0a5bb5,#5a9ee8);--blbg:light-dark(#e7f0fb,#15263b);--ok:light-dark(#178a42,#43c472);--okbg:light-dark(#e2f4e8,#14301f);--amb:light-dark(#d99400,#f3b83a);--ambbg:light-dark(#fdf3dc,#35290f);--bad:light-dark(#cf2a2a,#f05a5a);--badbg:light-dark(#fbe6e6,#3a1a1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+.mut{color:var(--mut)}.sm{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{background:var(--asf);color:#fff;position:sticky;top:0;z-index:5;background-image:repeating-linear-gradient(90deg,#fff 0 28px,transparent 28px 52px);background-size:100% 3px;background-repeat:no-repeat;background-position:bottom}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap;padding-block:6px 9px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:#fff;text-decoration:none;margin-right:auto}
+.lamp{display:inline-flex;flex-direction:column;gap:3px;background:#0b0d0f;padding:4px 5px;border-radius:7px}.lamp i{width:9px;height:9px;border-radius:50%;display:block}
+nav{display:flex;gap:4px}nav a{color:#d5dbe1;text-decoration:none;padding:9px 14px;border-radius:8px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--blue);color:#fff}
+nav .out{background:none;border:0;color:#aab3bc;font-weight:600;padding:9px 10px;min-height:44px}
+.login{max-width:420px;margin:4vh auto 0;display:grid;gap:12px}.login label{display:grid;gap:4px;font-weight:600}.login input{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.login .chyba{color:var(--bad);min-height:1.5em;margin:0}.linka{background:none;border:0;color:var(--blue);padding:8px 0;justify-self:start;font-weight:600}
+#stav{font-size:12px;color:#aab3bc;width:100%;margin-top:-6px}
+@media(min-width:720px){#stav{width:auto;margin:0}}
+</style>
+<header class="bar"><div class="wrap">
+ <a class="brand" href="#varianty"><span class="lamp" aria-hidden="true"><i style="background:#e5484d"></i><i style="background:#f3b83a"></i><i style="background:#3cc26c"></i></span>Testy B</a>
+ <nav id="nav" hidden><a href="#varianty" data-nav="varianty">Varianty</a><a href="#otazky" data-nav="otazky">Otázky</a><button type="button" class="out" data-odhlas>Odhlásiť</button></nav>
+ <span id="stav"></span>
+</div></header>
+
+<style>
+main.wrap{padding-block:26px 60px}
+.sum{display:grid;gap:10px;margin-bottom:22px}
+.sum h1{font-size:clamp(28px,4vw,40px)}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}.stack i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.leg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,196px),1fr));gap:12px}
+.tile{display:grid;gap:7px;text-align:left;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px 12px;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--blue);transform:translateY(-1px)}
+.tile h3{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--okbg);color:var(--ok);white-space:nowrap}.badge.zle{background:var(--badbg);color:var(--bad)}.badge.roz{background:var(--blbg);color:var(--blue)}
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:2px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+.f-v{--c:var(--ok)}.f-c{--c:var(--amb)}.f-n{--c:var(--bad)}.f-0{--c:var(--line)}.dots i[class]{background:var(--c)}
+</style>
+<main class="wrap" id="app" aria-live="polite"><p class="mut">Načítavam otázky…</p></main>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.top h1{font-size:clamp(26px,3.6vw,36px);margin-right:auto}
+.timer{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;padding:4px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);white-space:nowrap}.timer.malo{color:var(--bad);border-color:var(--bad)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700}
+.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center}.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.navq{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-bottom:18px}
+@media(max-width:640px){.navq{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.nc{border:1px solid var(--line);background:var(--bg);border-radius:6px;min-height:34px;font-size:13px;font-weight:700;padding:0;border-bottom:4px solid var(--c,var(--line))}
+.nc.ans{background:var(--blbg)}.nc.dob{background:var(--okbg);color:var(--ok)}.nc.zle{background:var(--badbg);color:var(--bad)}.nc.cur{outline:2px solid var(--ink);outline-offset:1px}
+.card{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px);background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.qno{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}.qno b{color:var(--blue);font-size:15px}
+.qt{font-size:clamp(19px,2.3vw,23px);font-weight:600;line-height:1.3;margin:0 0 14px}
+.qi{display:block;max-width:min(100%,320px);max-height:260px;object-fit:contain;margin:0 0 14px;border-radius:6px}.qi.ds{max-width:min(100%,540px);max-height:400px}
+.ops{display:grid;gap:9px}
+.op{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:11px;padding:11px 13px;min-height:52px}
+.op b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.op img{max-height:110px;max-width:220px;display:block;margin-top:6px}
+.op:hover:not(:disabled){border-color:var(--blue)}.op.sel{border-color:var(--blue);background:var(--blbg)}.op.sel b{background:var(--blue);color:#fff;border-color:var(--blue)}
+.op.dob{border-color:var(--ok);background:var(--okbg)}.op.dob b{background:var(--ok);color:#fff;border-color:var(--ok)}.op.zle{border-color:var(--bad);background:var(--badbg)}.op.zle b{background:var(--bad);color:#fff;border-color:var(--bad)}.op:disabled{cursor:default}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.fl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:16px}.fl>span{font-size:14px;color:var(--mut);margin-right:4px}
+.fl button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 13px 6px 9px;min-height:40px;font-size:14px;font-weight:600}
+.fl button::before{content:"";width:13px;height:13px;border-radius:50%;border:2px solid var(--c);background:transparent}
+.fl button.on{background:var(--c);border-color:var(--c);color:#fff}.fl button.on::before{background:#fff;border-color:#fff}
+.fl.mini button{min-height:34px;padding:3px 10px 3px 7px;font-size:13px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:18px 0}
+.mode{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:18px;display:grid;gap:6px}.mode:hover{border-color:var(--blue)}.mode strong{font-size:19px}
+</style>
+
+<style>
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;padding:22px;border-radius:14px;margin-bottom:18px;background:var(--okbg)}.score.zle{background:var(--badbg)}
+.score big{font-size:clamp(44px,7vw,64px);font-weight:800;line-height:1;color:var(--ok)}.score.zle big{color:var(--bad)}
+.rlist{display:grid;gap:8px}.rq{border:1px solid var(--line);border-radius:11px;padding:12px 14px;display:grid;gap:4px}
+.rq.zle{border-left:5px solid var(--bad)}.rq.dob{border-left:5px solid var(--ok)}
+.ans-ok{color:var(--ok);font-weight:600}.ans-bad{color:var(--bad);text-decoration:line-through}
+.filt{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px}@media(max-width:600px){.filt{grid-template-columns:1fr}}
+input[type=search],select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 13px;min-height:40px;font-size:14px;font-weight:600}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600;padding:4px 0}
+.vlinks a{color:var(--blue);font-weight:700;text-decoration:none;margin-right:6px}
+.reset{margin-top:28px;border-top:1px solid var(--line);padding-top:10px}.reset label{display:flex;gap:9px;align-items:center;min-height:36px}.reset input{width:18px;height:18px}
+.btn.zle{background:var(--bad);border-color:var(--bad);color:#fff}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PFX = 'testyB:';
+const LS = {get(k, d){try{const v = localStorage.getItem(PFX + k); return v ? JSON.parse(v) : d}catch(e){return d}},
+            set(k, v){try{localStorage.setItem(PFX + k, JSON.stringify(v))}catch(e){}},
+            del(k){try{localStorage.removeItem(PFX + k)}catch(e){}}};
+/* Supabase: adresa projektu a verejný (publishable/anon) kľúč – patrí do webovej stránky, nie je tajný.
+   Prístup k dátam stráži Row Level Security v databáze (supabase.sql). */
+const SB_URL = 'https://utkvikvizrhktjsyucnj.supabase.co', SB_KEY = 'sb_publishable_zciPzqDAXbG1iXaUC-lUJw_vsEbFiI4';
+const FL = {v:'Viem', c:'Čiastočne', n:'Neviem'};
+const LIMIT = 1800, PRAH = 90;
+let Q = [], QK = {}, V = [], VAR_OF = {}, OKR = {}, SKR = {};
+let F = {}, R = {};
+let sb = null, UID = null, T = null, tickSave = 0;
+const IMG = {};
+const u = p => IMG[p] || '';
+let O = {hladaj:'', okruh:'', znacka:'', kolko:30};
+
+/* ---------- ukladanie: databáza Supabase (všetky zariadenia) + kópia v prehliadači ---------- */
+const fronta = {};
+const zapis = (id, fn) => { fronta[id] = (fronta[id] || Promise.resolve()).then(async () => { const {error} = await fn(); if(error) throw error; })
+  .catch(e => { console.warn(e); stav('Zmenu sa nepodarilo uložiť do databázy. Skontroluj pripojenie.'); }); };
+const stav = t => { $('#stav').textContent = t; };
+async function nacitajZDb(){
+  const [z, v, r] = await Promise.all([
+    sb.from('znacky').select('kod,stav'), sb.from('vysledky').select('*'), sb.from('rozpracovane').select('kluc,data')]);
+  for(const x of [z, v, r]) if(x.error) throw x.error;
+  F = {}; for(const x of z.data) F[x.kod] = x.stav;
+  R = {}; for(const x of v.data) R[x.variant] = {n: x.variant, p: x.pokusy, best: x.najlepsie, last: x.posledne, kedy: x.kedy};
+  for(const x of r.data){ const lok = LS.get(x.kluc, null); if(!lok || (x.data.ts || 0) >= (lok.ts || 0)) LS.set(x.kluc, x.data); }
+  LS.set('znacky', F); LS.set('vysledky', R);
+}
+function nastavZnacku(k, s){
+  if(F[k] === s) s = null;
+  if(s) F[k] = s; else delete F[k];
+  LS.set('znacky', F);
+  zapis('z' + k, () => s ? sb.from('znacky').upsert({user_id: UID, kod: k, stav: s, upraveny: new Date().toISOString()})
+                         : sb.from('znacky').delete().eq('kod', k));
+  obnovZnacky();
+}
+function ulozVysledok(n, body){
+  const p = R[n] || {n, p:0, best:0};
+  const x = {n, p: p.p + 1, best: Math.max(p.best, body), last: body, kedy: new Date().toLocaleDateString('sk-SK')};
+  R[n] = x; LS.set('vysledky', R);
+  zapis('v' + n, () => sb.from('vysledky').upsert({user_id: UID, variant: n, pokusy: x.p, najlepsie: x.best, posledne: x.last, kedy: x.kedy}));
+}
+const casovac = {};
+function ulozRozpr(k, data){
+  clearTimeout(casovac[k]);
+  casovac[k] = setTimeout(() => zapis('r' + k, () => sb.from('rozpracovane').upsert({user_id: UID, kluc: k, data, upraveny: new Date().toISOString()})), 1500);
+}
+function zmazRozpr(k){ clearTimeout(casovac[k]); LS.del(k); zapis('r' + k, () => sb.from('rozpracovane').delete().eq('kluc', k)); }
+
+function vymaz(vys, roz, zn){
+  if(vys){ R = {}; LS.set('vysledky', R); zapis('vys', () => sb.from('vysledky').delete().gte('variant', 0)); }
+  if(zn){ F = {}; LS.set('znacky', F); zapis('zn', () => sb.from('znacky').delete().neq('kod', '')); }
+  if(roz){ for(let n = 1; n <= V.length; n++) LS.del('test:v' + n); LS.del('test:cv'); T = null;
+    zapis('roz', () => sb.from('rozpracovane').delete().neq('kluc', '')); }
+  render(); stav('Vybrané údaje sú vymazané.');
+}
+
+/* ---------- spoločné kúsky ---------- */
+const znacky = (k, mini) => `<div class="fl${mini ? ' mini' : ''}" data-k="${esc(k)}">${mini ? '' : '<span>Ako ju vieš?</span>'}${Object.entries(FL).map(([f, t]) => `<button type="button" class="f-${f}${F[k] === f ? ' on' : ''}" data-f="${f}" aria-pressed="${F[k] === f}">${t}</button>`).join('')}</div>`;
+function obnovZnacky(){
+  document.querySelectorAll('.fl[data-k]').forEach(el => el.querySelectorAll('button').forEach(b => { const on = F[el.dataset.k] === b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  document.querySelectorAll('.nc[data-k]').forEach(b => b.style.setProperty('--c', farba(b.dataset.k)));
+}
+const farba = k => F[k] ? `var(--${{v:'ok', c:'amb', n:'bad'}[F[k]]})` : 'var(--line)';
+const obr = (src, ds) => `<img class="qi${ds ? ' ds' : ''}" src="${u(src)}" alt="Obrázok k otázke" loading="lazy">`;
+const spravna = q => q.m[q.s];
+const pis = i => 'abc'[i];
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const pocty = kody => { const c = {v:0, c:0, n:0, x:0}; kody.forEach(k => c[F[k] || 'x']++); return c; };
+const stackBar = c => { const t = c.v + c.c + c.n + c.x || 1; return `<div class="stack" role="img" aria-label="Viem ${c.v}, čiastočne ${c.c}, neviem ${c.n}, bez značky ${c.x}">${[['v','ok'],['c','amb'],['n','bad']].map(([k, v]) => `<i style="width:${c[k] / t * 100}%;background:var(--${v})"></i>`).join('')}</div>`; };
+const legenda = c => `<div class="leg"><span class="f-v">Viem ${c.v}</span><span class="f-c">Čiastočne ${c.c}</span><span class="f-n">Neviem ${c.n}</span><span class="f-0">Bez značky ${c.x}</span></div>`;
+
+/* ---------- zoznam variantov ---------- */
+function vVarianty(){
+  const c = pocty(Q.map(q => q.k)), spl = Object.values(R).filter(r => r.best >= PRAH).length;
+  app.innerHTML = `<section class="sum"><h1>49 pevných variantov</h1>
+    <p class="mut" style="margin:0">Každý variant má 40 otázok a 100 bodov ako na skúške a rovnaké číslovanie ako vytlačené PDF. Splnených variantov (aspoň ${PRAH} b.): <b style="color:var(--ink)">${spl} z ${V.length}</b>.</p>
+    ${stackBar(c)}${legenda(c)}</section>
+    <div class="grid">${V.map((kody, i) => { const n = i + 1, r = R[n], d = LS.get('test:v' + n, null), cn = pocty(kody);
+      const b = d && !d.hotovo ? '<span class="badge roz">rozpracovaný</span>' : r ? `<span class="badge${r.best >= PRAH ? '' : ' zle'}">${r.best} b.</span>` : '';
+      return `<a class="tile" href="#variant-${n}"><h3>Variant ${n}${b}</h3>
+        <span class="sm mut">${r ? `${r.p}× · naposledy ${r.last} b. (${esc(r.kedy)})` : 'zatiaľ neskúšaný'}${cn.n ? ` · neviem ${cn.n}` : ''}</span>
+        <span class="dots" aria-hidden="true">${kody.map(k => `<i${F[k] ? ` class="f-${F[k]}"` : ''}></i>`).join('')}</span></a>`; }).join('')}</div>
+    <details class="reset"><summary>Vymazať údaje</summary>
+      <p class="sm mut">Vymaže sa z tvojho účtu na všetkých zariadeniach a nedá sa to vrátiť. Údaje iných používateľov sa nezmenia.</p>
+      <label><input type="checkbox" id="r-vys" checked> Výsledky variantov (${Object.keys(R).length})</label>
+      <label><input type="checkbox" id="r-roz" checked> Rozpracované testy</label>
+      <label><input type="checkbox" id="r-zn"> Značky viem / čiastočne / neviem (${Object.keys(F).length})</label>
+      <button class="btn" data-reset style="margin-top:8px">Vymazať vybrané</button></details>`;
+}
+
+/* ---------- test ---------- */
+const aktTest = () => T ? (T.typ === 'v' ? 'variant-' + T.n : 'cvicenie') : '';
+const klucTestu = () => T.typ === 'v' ? 'test:v' + T.n : 'test:cv';
+const ulozTest = () => { T.ts = Date.now(); LS.set(klucTestu(), T); ulozRozpr(klucTestu(), T); };
+const jeDobre = (i) => T.odp[i] === Q[QK[T.kody[i]]].s;
+const body = () => T.kody.reduce((s, k, i) => s + (jeDobre(i) ? Q[QK[k]].b : 0), 0);
+
+function vVariant(n){
+  if(!V[n - 1]){ location.hash = 'varianty'; return; }
+  const d = LS.get('test:v' + n, null);
+  if(d){ T = d; return d.hotovo ? vVysledok() : vOtazka(); }
+  T = null;
+  const r = R[n], c = pocty(V[n - 1]);
+  app.innerHTML = `<div class="top"><h1>Variant ${n}</h1><a class="btn" href="#varianty">Späť na varianty</a></div>
+    <p class="mut" style="margin:0">40 otázok · 100 bodov · na úspech aspoň ${PRAH} bodov.${r ? ` Najlepšie ${r.best} b., pokusov ${r.p}.` : ''}</p>
+    ${stackBar(c)}<div style="margin-top:8px">${legenda(c)}</div>
+    <div class="modes"><button class="mode" data-start="ostro"><strong>Ako na skúške</strong><span class="mut">30 minút, správne odpovede uvidíš až po vyhodnotení.</span></button>
+    <button class="mode" data-start="cvic"><strong>Precvičovanie</strong><span class="mut">Bez časového limitu, správnu odpoveď uvidíš hneď po kliknutí.</span></button></div>`;
+  app.dataset.n = n;
+}
+function zacni(typ, n, kody, ostro){
+  T = {typ, n, kody, ostro, odp:{}, odh:{}, akt:0, cas:0, hotovo:false};
+  ulozTest(); vOtazka();
+}
+function vOtazka(){
+  const i = T.akt, q = Q[QK[T.kody[i]]], a = T.odp[i], ukaz = !T.ostro && a != null;
+  const nazov = T.typ === 'v' ? `Variant ${T.n}` : 'Precvičovanie';
+  let moz;
+  if(q.m.length === 1){
+    moz = T.odh[i] ? `<div class="op dob" style="cursor:default"><b>✓</b><span>${esc(q.m[0].t)}</span></div>
+      <p class="note">Ministerstvo k tejto otázke nezverejnilo ďalšie možnosti, toto je oficiálna správna odpoveď. Ohodnoť sa sám:</p>
+      <div class="pager" style="justify-content:flex-start"><button class="btn${a === 0 ? ' pri' : ''}" data-sam="0">Vedel som</button><button class="btn${a === -1 ? ' pri' : ''}" data-sam="-1">Nevedel som</button></div>`
+      : `<p class="note" style="margin:0 0 10px">K tejto otázke poznáme len oficiálnu správnu odpoveď. Odpovedz si v duchu a potom si ju pozri.</p><button class="btn pri" data-odhal>Ukáž odpoveď</button>`;
+  } else {
+    moz = `<div class="ops">${q.m.map((m, j) => { let c = '';
+      if(ukaz){ if(j === q.s) c = ' dob'; else if(j === a) c = ' zle'; } else if(a === j) c = ' sel';
+      return `<button class="op${c}" data-a="${j}"${ukaz ? ' disabled' : ''}><b>${pis(j)}</b><span>${esc(m.t)}${m.i.map(s => `<img src="${u(s)}" alt="" loading="lazy">`).join('')}</span></button>`; }).join('')}</div>`;
+  }
+  const pozn = (ukaz || (q.m.length === 1 && T.odh[i])) && q.p.length ? q.p.map(p => `<p class="note">${esc(p)}</p>`).join('') : '';
+  const zodp = Object.keys(T.odp).length;
+  app.innerHTML = `<div class="top"><h1>${nazov}</h1><span class="timer${T.ostro && LIMIT - T.cas < 300 ? ' malo' : ''}" id="cas">${mmss(T.ostro ? Math.max(0, LIMIT - T.cas) : T.cas)}</span>
+    <button class="btn pri" data-vyhodnot>Vyhodnotiť (${zodp}/${T.kody.length})</button></div>
+    <div class="navq">${T.kody.map((k, j) => { let c = ''; if(T.odp[j] != null) c = T.ostro ? ' ans' : (jeDobre(j) ? ' dob' : ' zle');
+      return `<button class="nc${c}${j === i ? ' cur' : ''}" data-go="${j}" data-k="${esc(k)}" style="--c:${farba(k)}" aria-label="Otázka ${j + 1}">${j + 1}</button>`; }).join('')}</div>
+    <article class="card"><div class="qno"><b>Otázka ${i + 1} z ${T.kody.length}</b><span>${esc(q.k)} · ${q.b} b.${q.z === 'el' ? ' · možnosti z e-learningu' : ''}</span></div>
+    <p class="qt">${esc(q.t)}</p>${q.i.map(s => obr(s, q.o === 4)).join('')}${moz}${pozn}${znacky(q.k)}</article>
+    <div class="pager"><button class="btn" data-go="${i - 1}"${i ? '' : ' disabled'}>← Predchádzajúca</button><button class="btn" data-go="${i + 1}"${i < T.kody.length - 1 ? '' : ' disabled'}>Ďalšia →</button></div>
+    <p class="sm mut" style="margin-top:14px">Klávesy: A, B, C alebo 1, 2, 3 odpoveď · šípky ← → ďalšia otázka.</p>`;
+}
+function odpovedz(j){
+  if(!T || T.hotovo) return;
+  const q = Q[QK[T.kody[T.akt]]];
+  if(!T.ostro && T.odp[T.akt] != null && q.m.length > 1) return;
+  T.odp[T.akt] = j; ulozTest();
+  if(T.ostro && T.akt < T.kody.length - 1 && q.m.length > 1){ T.akt++; ulozTest(); }
+  vOtazka();
+}
+function vyhodnot(){
+  if(!T || T.hotovo) return;
+  T.hotovo = true; T.body = body(); ulozTest();
+  if(T.typ === 'v') ulozVysledok(T.n, T.body);
+  vVysledok(); scrollTo(0, 0);
+}
+function vVysledok(){
+  const ok = T.body >= PRAH, dob = T.kody.filter((k, i) => jeDobre(i)).length;
+  const chyb = T.kody.map((k, i) => i).filter(i => !jeDobre(i));
+  const len = app.dataset.len === '1';
+  const n = T.n;
+  app.innerHTML = `<div class="top"><h1>${T.typ === 'v' ? `Variant ${n}` : 'Precvičovanie'} · výsledok</h1></div>
+    <div class="score${ok ? '' : ' zle'}"><big>${T.body} b.</big><div><strong style="font-size:20px">${ok ? 'Úspešne, ako na skúške by si prešiel.' : `Neúspešne, chýba ${PRAH - T.body} b. do ${PRAH}.`}</strong>
+    <div class="mut">Správne ${dob} zo ${T.kody.length} · čas ${mmss(T.cas)}${T.cas >= LIMIT && T.ostro ? ' (čas vypršal)' : ''}</div></div></div>
+    <div class="top" style="margin-bottom:12px"><button class="btn pri" data-znova>Znova ${T.typ === 'v' ? 'tento variant' : 'precvičiť'}</button>
+    ${T.typ === 'v' && n < V.length ? `<a class="btn" href="#variant-${n + 1}">Variant ${n + 1} →</a>` : ''}
+    ${chyb.length ? `<button class="btn" data-neviem>Označiť chybné ako „Neviem“</button>` : ''}
+    <button class="btn" data-len>${len ? 'Ukázať všetky' : 'Len chybné'}</button></div>
+    <div class="rlist">${T.kody.map((k, i) => { const q = Q[QK[k]], d = jeDobre(i), a = T.odp[i];
+      if(len && d) return '';
+      const tv = a == null ? '<span class="ans-bad">bez odpovede</span>' : q.m.length === 1 ? `<span class="${d ? 'ans-ok' : 'ans-bad'}">${d ? 'vedel som' : 'nevedel som'}</span>` : d ? '' : `<span class="ans-bad">${pis(a)}) ${esc(q.m[a].t)}</span>`;
+      return `<div class="rq ${d ? 'dob' : 'zle'}"><div class="sm mut">${i + 1}. · ${esc(k)} · ${q.b} b.</div><strong>${esc(q.t)}</strong>${q.i.length && !d ? q.i.map(s => obr(s, q.o === 4)).join('') : ''}
+        <div>${tv ? tv + '<br>' : ''}<span class="ans-ok">${q.m.length > 1 ? pis(q.s) + ') ' : ''}${esc(spravna(q).t)}</span></div>${znacky(k, true)}</div>`; }).join('')}</div>`;
+}
+
+/* ---------- zoznam otázok ---------- */
+const bezDiak = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function filtrovane(){
+  const h = bezDiak(O.hladaj.trim());
+  return Q.filter(q => (!O.okruh || String(q.o) === O.okruh) && (!O.znacka || (O.znacka === 'x' ? !F[q.k] : F[q.k] === O.znacka))
+    && (!h || q._h.includes(h)));
+}
+function vOtazky(zachovajFokus){
+  const zoz = filtrovane(), c = pocty(Q.map(q => q.k));
+  const chips = [['', 'Všetky', Q.length], ['n', 'Neviem', c.n], ['c', 'Čiastočne', c.c], ['v', 'Viem', c.v], ['x', 'Bez značky', c.x]];
+  app.innerHTML = `<div class="top"><h1>Všetky otázky</h1>${zoz.length ? `<button class="btn pri" data-cvic>Precvičiť ${Math.min(40, zoz.length)} z vybraných</button>` : ''}</div>
+    <div class="filt"><input type="search" id="hl" placeholder="Hľadať v znení alebo kód (napr. PCP-451)" value="${esc(O.hladaj)}" aria-label="Hľadať">
+    <select id="ok" aria-label="Okruh"><option value="">Všetky okruhy</option>${Object.entries(OKR).map(([n, t]) => `<option value="${n}"${O.okruh === n ? ' selected' : ''}>${esc(SKR[n])} – ${esc(t)}</option>`).join('')}</select></div>
+    <div class="chips">${chips.map(([f, t, p]) => `<button class="chip${O.znacka === f ? ' on' : ''}" data-chip="${f}">${t} ${p}</button>`).join('')}</div>
+    <p class="sm mut">Zobrazených ${Math.min(O.kolko, zoz.length)} z ${zoz.length}. Pri každej otázke vidíš, v ktorých variantoch je, aby si ju našiel vo vytlačenom PDF.</p>
+    <div class="rlist">${zoz.slice(0, O.kolko).map(q => `<div class="rq"><div class="sm mut">${esc(q.k)} · ${esc(OKR[q.o])} · ${q.b} b.</div><strong>${esc(q.t)}</strong>
+      <span class="ans-ok">${q.m.length > 1 ? pis(q.s) + ') ' : ''}${esc(spravna(q).t)}</span>
+      <div class="sm vlinks">Vo variantoch: ${VAR_OF[q.k].map(n => `<a href="#variant-${n}">${n}</a>`).join('')}</div>
+      ${q.i.length || q.m.length > 1 ? `<details><summary>Obrázok a všetky možnosti</summary>${q.i.map(s => obr(s, q.o === 4)).join('')}${q.m.map((m, j) => `<div class="${j === q.s ? 'ans-ok' : ''}">${pis(j)}) ${esc(m.t)}${m.i.map(s => `<img src="${u(s)}" alt="" loading="lazy" style="max-height:90px;display:block">`).join('')}</div>`).join('')}${q.p.map(p => `<p class="note">${esc(p)}</p>`).join('')}</details>` : ''}
+      ${znacky(q.k, true)}</div>`).join('')}</div>
+    ${zoz.length > O.kolko ? '<div class="pager"><button class="btn" data-viac>Zobraziť ďalších 30</button></div>' : ''}`;
+  if(zachovajFokus){ const el = $('#hl'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+
+/* ---------- smerovanie a udalosti ---------- */
+function render(){
+  const h = location.hash.slice(1) || 'varianty';
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', h === a.dataset.nav));
+  const m = h.match(/^variant-(\d+)$/);
+  if(m) vVariant(+m[1]);
+  else if(h === 'cvicenie'){ T = LS.get('test:cv', null); if(!T){ location.hash = 'otazky'; return; } T.hotovo ? vVysledok() : vOtazka(); }
+  else if(h === 'otazky'){ T = null; vOtazky(); }
+  else { T = null; vVarianty(); }
+}
+addEventListener('hashchange', () => { if(!UID || !Q.length) return; app.dataset.len = ''; render(); scrollTo(0, 0); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if(!t) return;
+  const d = t.dataset;
+  if(d.f){ nastavZnacku(t.closest('.fl').dataset.k, d.f); return; }
+  if(d.start){ const n = +app.dataset.n; zacni('v', n, V[n - 1], d.start === 'ostro'); return; }
+  if(d.a != null){ odpovedz(+d.a); return; }
+  if(d.go != null){ const j = +d.go; if(T && j >= 0 && j < T.kody.length){ T.akt = j; ulozTest(); vOtazka(); } return; }
+  if('odhal' in d){ T.odh[T.akt] = true; ulozTest(); vOtazka(); return; }
+  if(d.sam != null){ T.odp[T.akt] = +d.sam; ulozTest(); vOtazka(); return; }
+  if('vyhodnot' in d){ const ch = T.kody.length - Object.keys(T.odp).length;
+    if(ch && !t.dataset.isto){ t.dataset.isto = '1'; t.textContent = `Naozaj? Bez odpovede ${ch}`; return; } vyhodnot(); return; }
+  if('znova' in d){ zmazRozpr(klucTestu()); if(T.typ === 'v') render(); else zacni('c', 0, T.kody.slice().sort(() => Math.random() - .5), false); return; }
+  if('neviem' in d){ T.kody.forEach((k, i) => { if(!jeDobre(i) && F[k] !== 'n') nastavZnacku(k, 'n'); }); return; }
+  if('len' in d){ app.dataset.len = app.dataset.len === '1' ? '' : '1'; vVysledok(); return; }
+  if(d.chip != null){ O.znacka = d.chip; O.kolko = 30; LS.set('filter', O); vOtazky(); return; }
+  if('viac' in d){ O.kolko += 30; vOtazky(); return; }
+  if('odhlas' in d){ sb.auth.signOut().finally(() => location.replace(location.pathname)); return; }
+  if('zabudol' in d){ vLogin('reset'); return; }
+  if('spat' in d){ vLogin(); return; }
+  if('reset' in d){
+    const vys = $('#r-vys').checked, roz = $('#r-roz').checked, zn = $('#r-zn').checked;
+    if(!vys && !roz && !zn) return;
+    if(!d.isto){ t.dataset.isto = '1'; t.classList.add('zle'); t.textContent = 'Naozaj vymazať? Klikni znova'; return; }
+    vymaz(vys, roz, zn); return; }
+  if('cvic' in d){ const z = filtrovane().map(q => q.k).sort(() => Math.random() - .5).slice(0, 40);
+    T = {typ:'c', n:0, kody:z, ostro:false, odp:{}, odh:{}, akt:0, cas:0, hotovo:false}; ulozTest();
+    if(location.hash === '#cvicenie') vOtazka(); else location.hash = 'cvicenie'; return; }
+});
+document.addEventListener('input', e => {
+  if(e.target.id === 'hl'){ O.hladaj = e.target.value; O.kolko = 30; LS.set('filter', O); vOtazky(true); }
+});
+document.addEventListener('change', e => { if(e.target.id === 'ok'){ O.okruh = e.target.value; O.kolko = 30; LS.set('filter', O); vOtazky(); } });
+document.addEventListener('keydown', e => {
+  if(!T || T.hotovo || location.hash.slice(1) !== aktTest() || e.target.matches('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase(), q = Q[QK[T.kody[T.akt]]];
+  const ix = {a:0, b:1, c:2, '1':0, '2':1, '3':2}[k];
+  if(ix != null && q.m.length > 1){ e.preventDefault(); odpovedz(ix); }
+  else if(e.key === 'ArrowRight' && T.akt < T.kody.length - 1){ T.akt++; ulozTest(); vOtazka(); }
+  else if(e.key === 'ArrowLeft' && T.akt > 0){ T.akt--; ulozTest(); vOtazka(); }
+});
+setInterval(() => {
+  if(!T || T.hotovo || document.hidden || location.hash.slice(1) !== aktTest()) return;
+  T.cas++;
+  const el = $('#cas');
+  if(el){ el.textContent = mmss(T.ostro ? Math.max(0, LIMIT - T.cas) : T.cas); el.classList.toggle('malo', T.ostro && LIMIT - T.cas < 300); }
+  if(++tickSave % 5 === 0){ T.ts = Date.now(); LS.set(klucTestu(), T); }
+  if(tickSave % 60 === 0) ulozRozpr(klucTestu(), T);
+  if(T.ostro && T.cas >= LIMIT) vyhodnot();
+}, 1000);
+
+/* ---------- prihlásenie ---------- */
+function vLogin(rezim, sprava){
+  $('#nav').hidden = true; stav('');
+  const nadpis = {heslo: 'Nastav si heslo', reset: 'Obnovenie hesla'}[rezim] || 'Prihlásenie';
+  app.innerHTML = `<form class="login" id="lf" data-rezim="${rezim || ''}"><h1>${nadpis}</h1>
+    <p class="mut" style="margin:0">${rezim === 'heslo' ? 'Zvoľ si heslo, ktorým sa budeš prihlasovať (aspoň 8 znakov).' : rezim === 'reset' ? 'Pošleme ti e-mail s odkazom na nastavenie nového hesla.' : 'Testy z autoškoly pre skupinu B. Každý vidí len svoje značky a výsledky.'}</p>
+    ${rezim === 'heslo' ? '' : '<label>E-mail<input type="email" id="lm" autocomplete="username" required></label>'}
+    ${rezim === 'reset' ? '' : `<label>Heslo<input type="password" id="lh" autocomplete="${rezim === 'heslo' ? 'new-password' : 'current-password'}" minlength="${rezim === 'heslo' ? 8 : 1}" required></label>`}
+    <p class="chyba" id="lc">${esc(sprava || '')}</p>
+    <button class="btn pri" type="submit">${rezim === 'heslo' ? 'Uložiť heslo' : rezim === 'reset' ? 'Poslať e-mail' : 'Prihlásiť sa'}</button>
+    ${rezim === 'reset' ? '<button type="button" class="linka" data-spat>Späť na prihlásenie</button>' : rezim ? '' : '<button type="button" class="linka" data-zabudol>Zabudnuté heslo?</button>'}</form>`;
+}
+document.addEventListener('submit', async e => {
+  if(e.target.id !== 'lf') return;
+  e.preventDefault();
+  const rezim = e.target.dataset.rezim, btn = e.target.querySelector('[type=submit]'), c = $('#lc');
+  btn.disabled = true; c.textContent = '';
+  try{
+    if(rezim === 'heslo'){
+      const {error} = await sb.auth.updateUser({password: $('#lh').value}); if(error) throw error;
+      history.replaceState(null, '', location.pathname); await spusti();
+    } else if(rezim === 'reset'){
+      const {error} = await sb.auth.resetPasswordForEmail($('#lm').value.trim(), {redirectTo: location.origin + location.pathname});
+      if(error) throw error; vLogin('', 'Ak taký účet existuje, prišiel ti e-mail s odkazom.');
+    } else {
+      const {error} = await sb.auth.signInWithPassword({email: $('#lm').value.trim(), password: $('#lh').value});
+      if(error) throw error; await spusti();
+    }
+  }catch(err){ console.warn(err); c.textContent = /invalid login/i.test(err.message || '') ? 'Nesprávny e-mail alebo heslo.' : 'Nepodarilo sa: ' + (err.message || err); btn.disabled = false; }
+});
+
+/* ---------- načítanie dát (len pre prihlásených) ---------- */
+let spustene = false;
+async function spusti(){
+  const {data: {session}} = await sb.auth.getSession();
+  if(!session){ vLogin(); return; }
+  if(spustene) return; spustene = true;
+  UID = session.user.id; PFX = 'testyB:' + UID + ':';
+  F = LS.get('znacky', {}); R = LS.get('vysledky', {}); Object.assign(O, LS.get('filter', {}));
+  $('#nav').hidden = false; stav(session.user.email);
+  try{
+    let nac = 0;
+    const json = f => sb.storage.from('data').download(f).then(async ({data, error}) => { if(error) throw error;
+      app.innerHTML = `<p class="mut">Načítavam otázky a obrázky… ${++nac} z 5</p>`; return JSON.parse(await data.text()); });
+    const [[d, v, ...bal]] = await Promise.all([Promise.all(['otazky.json', 'varianty.json', 'obrazky-1.json', 'obrazky-2.json', 'obrazky-3.json'].map(json)),
+      nacitajZDb().catch(e => { console.warn(e); stav(session.user.email + ' · databáza nedostupná, ukladám len v tomto prehliadači'); })]);
+    for(const b of bal) for(const [p, b64] of Object.entries(b)){
+      const bin = atob(b64), arr = new Uint8Array(bin.length);
+      for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      IMG[p] = URL.createObjectURL(new Blob([arr], {type: 'image/jpeg'}));
+    }
+    Q = d.otazky; OKR = d.okruhy; SKR = d.skratky; V = v;
+    Q.forEach((q, i) => { QK[q.k] = i; VAR_OF[q.k] = []; q._h = bezDiak(q.k + ' ' + q.t + ' ' + q.m.map(m => m.t).join(' ')); });
+    V.forEach((kody, i) => kody.forEach(k => { if(!VAR_OF[k].includes(i + 1)) VAR_OF[k].push(i + 1); }));
+    if(/access_token|type=/.test(location.hash)) history.replaceState(null, '', location.pathname);
+    render();
+  }catch(e){ console.error(e); spustene = false; app.innerHTML = '<p>Otázky sa nepodarilo načítať. Skús stránku obnoviť.</p>'; }
+}
+(async () => {
+  if(!window.supabase){ app.innerHTML = '<p>Nepodarilo sa načítať knižnicu. Skús stránku obnoviť.</p>'; return; }
+  const typ = (location.hash.match(/type=(invite|recovery)/) || [])[1];
+  sb = supabase.createClient(SB_URL, SB_KEY);
+  sb.auth.onAuthStateChange(ev => { if(ev === 'SIGNED_OUT'){ spustene = false; UID = null; vLogin(); } if(ev === 'PASSWORD_RECOVERY') vLogin('heslo'); });
+  const {data: {session}} = await sb.auth.getSession();
+  if(session && typ) vLogin('heslo'); else spusti();
+})();
+}
+</script>
+</body>
+</html>
