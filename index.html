@@ -102,6 +102,7 @@ input[type=search],select{font:inherit;font-size:16px;padding:10px 12px;min-heig
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 13px;min-height:40px;font-size:14px;font-weight:600}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 details summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:600;padding:4px 0}
 .vlinks a{color:var(--blue);font-weight:700;text-decoration:none;margin-right:6px}
+.prenos textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .reset{margin-top:28px;border-top:1px solid var(--line);padding-top:10px}.reset label{display:flex;gap:9px;align-items:center;min-height:36px}.reset input{width:18px;height:18px}
 .btn.zle{background:var(--bad);border-color:var(--bad);color:#fff}
 </style>
@@ -163,6 +164,21 @@ function ulozRozpr(k, data){
 }
 function zmazRozpr(k){ clearTimeout(casovac[k]); LS.del(k); zapis('r' + k, () => sb.from('rozpracovane').delete().eq('kluc', k)); }
 
+async function importuj(text){
+  const x = JSON.parse(text);
+  if(!x || x.format !== 'testyB-export') throw new Error('Toto nie je export z Claude appky.');
+  const zn = Object.entries(x.znacky || {}).filter(([k, v]) => QK[k] != null && /^[vcn]$/.test(v));
+  const vy = Object.values(x.vysledky || {}).filter(r => Number.isInteger(r.n) && r.n >= 1 && r.n <= V.length);
+  const ro = Object.entries(x.rozpracovane || {}).filter(([k, d]) => /^test:(v\d+|cv)$/.test(k) && d && Array.isArray(d.kody));
+  const teraz = new Date().toISOString();
+  if(zn.length){ const {error} = await sb.from('znacky').upsert(zn.map(([kod, stav]) => ({user_id: UID, kod, stav, upraveny: teraz}))); if(error) throw error; }
+  const riadky = vy.map(r => { const p = R[r.n];
+    return {user_id: UID, variant: r.n, pokusy: (r.p | 0) + (p ? p.p : 0), najlepsie: Math.max(r.best | 0, p ? p.best : 0), posledne: r.last | 0, kedy: String(r.kedy || '')}; });
+  if(riadky.length){ const {error} = await sb.from('vysledky').upsert(riadky); if(error) throw error; }
+  if(ro.length){ const {error} = await sb.from('rozpracovane').upsert(ro.map(([kluc, data]) => ({user_id: UID, kluc, data, upraveny: teraz}))); if(error) throw error; }
+  await nacitajZDb();
+  return `Importované: ${zn.length} značiek, ${riadky.length} výsledkov variantov, ${ro.length} rozpracovaných testov.`;
+}
 function vymaz(vys, roz, zn){
   if(vys){ R = {}; LS.set('vysledky', R); zapis('vys', () => sb.from('vysledky').delete().gte('variant', 0)); }
   if(zn){ F = {}; LS.set('znacky', F); zapis('zn', () => sb.from('znacky').delete().neq('kod', '')); }
@@ -202,7 +218,11 @@ function vVarianty(){
       <label><input type="checkbox" id="r-vys" checked> Výsledky variantov (${Object.keys(R).length})</label>
       <label><input type="checkbox" id="r-roz" checked> Rozpracované testy</label>
       <label><input type="checkbox" id="r-zn"> Značky viem / čiastočne / neviem (${Object.keys(F).length})</label>
-      <button class="btn" data-reset style="margin-top:8px">Vymazať vybrané</button></details>`;
+      <button class="btn" data-reset style="margin-top:8px">Vymazať vybrané</button></details>
+    <details class="reset prenos"><summary>Importovať z Claude appky</summary>
+      <p class="sm mut">V Claude appke otvor dole „Preniesť do webovej verzie“, skopíruj text a vlož ho sem. Značky z importu prepíšu rovnaké otázky, výsledky sa spoja (najlepší výsledok a súčet pokusov).</p>
+      <textarea id="imp" placeholder="Sem vlož skopírovaný text"></textarea>
+      <button class="btn pri" data-importuj style="margin-top:8px">Importovať</button> <span class="sm" id="impst"></span></details>`;
 }
 
 /* ---------- test ---------- */
@@ -341,6 +361,8 @@ document.addEventListener('click', e => {
   if('odhlas' in d){ sb.auth.signOut().finally(() => location.replace(location.pathname)); return; }
   if('zabudol' in d){ vLogin('reset'); return; }
   if('spat' in d){ vLogin(); return; }
+  if('importuj' in d){ const st = $('#impst'); t.disabled = true; st.textContent = 'Importujem…';
+    importuj($('#imp').value).then(m => { render(); stav(m); }, e => { console.warn(e); st.textContent = 'Nepodarilo sa: ' + (e.message || e); t.disabled = false; }); return; }
   if('reset' in d){
     const vys = $('#r-vys').checked, roz = $('#r-roz').checked, zn = $('#r-zn').checked;
     if(!vys && !roz && !zn) return;
